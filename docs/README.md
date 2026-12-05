@@ -8,7 +8,7 @@
 | `constitucion-borrador.md` | Base para `/speckit.constitution` | `docs/` |
 | `feature-01-motor-basico.md` | Base para `/speckit.specify` de la feature 1 | `docs/` |
 | `CLAUDE.md` | Contexto que Claude Code carga en cada sesión | raíz del repo |
-| `LEEME.md` | Esta guía | `docs/` |
+| `README.md` | Esta guía | `docs/` |
 
 ## Pasos
 
