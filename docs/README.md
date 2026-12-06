@@ -27,10 +27,9 @@ Abre Claude Code en la carpeta: `claude`
 > Los nombres exactos de los comandos pueden variar según la versión de Spec Kit
 > (`/speckit.constitution` o `/constitution`). Usa los que aparezcan al escribir `/`.
 
-### 1. Constitución
-```
-/speckit.constitution Usa docs/constitucion-borrador.md como base. Conserva los 13 principios, redáctalos en el formato de la plantilla y en español.
-```
+### 2. Constitución (ya creada)
+La constitución oficial está en `.specify/memory/constitution.md` y tiene 13 principios.
+Para cambiarla, usa `/speckit-constitution` con el cambio que quieras.
 
 ### 2. Especificación de la feature 1
 ```
