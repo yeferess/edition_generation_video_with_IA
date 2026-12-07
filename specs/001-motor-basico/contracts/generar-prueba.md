@@ -1,7 +1,7 @@
 # Contrato: `editorvideo generar-prueba` (HU4)
 
 ```text
-python -m editorvideo generar-prueba PROYECTO
+python -m editorvideo generar-prueba PROYECTO [--sobrescribir]
 ```
 
 **Efecto**: hace lo mismo que `crear-proyecto` y además escribe:
@@ -18,11 +18,20 @@ python -m editorvideo generar-prueba PROYECTO
 |---|---|---|
 | Correcto | `Material de prueba generado en PROYECTO` | 0 |
 | Falta ffmpeg | `Error: no se encontró ffmpeg; ejecuta la verificación del entorno` | 1 |
-| Los archivos ya existen | Se regeneran: son archivos de prueba conocidos | 0 |
+| Ya existe alguno de los archivos de la tabla, sin `--sobrescribir` | `Error: ya existe «escena.mp4» en entrada/originales/; usa --sobrescribir para regenerar el material de prueba`. No se escribe nada | 1 |
+| Ya existe alguno de los archivos, con `--sobrescribir` | Se regeneran solo los archivos de la tabla; cualquier otro archivo del proyecto queda intacto | 0 |
 
-**Garantía**: el resultado es idéntico en cada ejecución (FR-010). Ver research R10.
+**Garantías**:
+
+- El resultado es idéntico en cada ejecución (FR-010). Ver research R10.
+- Nunca reemplaza un archivo existente sin `--sobrescribir` (SC-007). Con `--sobrescribir`, solo
+  toca los archivos de la tabla.
 
 **Pruebas**:
 
-- Dos ejecuciones dan el mismo SHA-256 en cada archivo.
+- Generar en dos carpetas distintas da el mismo SHA-256 en cada archivo.
+- Con un `escena.mp4` ajeno ya presente y sin `--sobrescribir`: código 1 y el hash del archivo
+  ajeno no cambia.
+- Con `--sobrescribir`, un archivo que no es de prueba (`entrada/originales/mio.mp4`) queda
+  intacto.
 - `validar PROYECTO plan-a.v1.json` sale con 0.

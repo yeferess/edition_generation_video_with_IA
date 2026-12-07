@@ -1,6 +1,6 @@
 # Especificación de la feature: Motor básico de edición
 
-**Rama de la feature**: `master` (sin rama propia; el directorio de la feature es `specs/001-motor-basico`)
+**Rama**: `main` (directorio de la feature: `specs/001-motor-basico`)
 
 **Creada**: 2026-12-05
 
@@ -459,8 +459,8 @@ entrega, pero el motor se puede probar sin cargar el plugin.
   sintético no tiene voz.
 - Los perfiles disponibles son `instagram_reel`, `instagram_carrusel`, `tiktok` y
   `personalizado`.
-- La "selección" que habilita el render se guarda en el proyecto; en esta feature puede crearse
-  a mano, porque la elección por chat llega con la feature 2.
+- La "selección" que habilita el render se guarda en el proyecto con el subcomando
+  `seleccionar`; en la feature 2 lo ejecutará Claude después de que el cliente elija en el chat.
 - Los nombres técnicos que aparecen en los criterios (H.264, AAC, `yuv420p`, LUFS, ffprobe,
   `claude plugin validate`) se conservan literalmente de la fuente porque son requisitos de
   salida verificables, no decisiones de diseño.

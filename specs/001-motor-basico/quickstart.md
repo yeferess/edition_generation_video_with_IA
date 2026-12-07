@@ -74,7 +74,8 @@ claude --plugin-dir ./plugins/editor-videos       # aparece «editor-videos»
 
 ```bash
 pytest plugins/editor-videos/tests                 # todo, excepto las pruebas «lento»
-pytest plugins/editor-videos/tests -m lento        # rendimiento (equipo de referencia)
+EDITORVIDEO_EQUIPO_REFERENCIA=1 pytest plugins/editor-videos/tests -m lento   # rendimiento, solo en el equipo de referencia
+EDITORVIDEO_ENTREGA=1 pytest plugins/editor-videos/tests                      # antes de publicar: la validación del plugin no puede saltarse
 ```
 
 La prueba `integracion/test_flujo_completo.py` repite la sección 2 en una sola prueba

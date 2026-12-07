@@ -1,6 +1,6 @@
 # Plan de implementación: Motor básico de edición
 
-**Rama**: `001-motor-basico` (directorio de la feature; git sigue en `master`) | **Fecha**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Rama**: `main` (directorio de la feature: `specs/001-motor-basico`) | **Fecha**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 **Entrada**: especificación de `specs/001-motor-basico/spec.md` y `docs/plan-consolidado.md`
 (secciones 2–8, 18, 19 y 21), limitado a la feature 1 (sección 20).
@@ -91,7 +91,7 @@ Quedan fuera:
 
 | Principio | Cómo lo cumple este plan | Estado |
 |---|---|---|
-| I. Qué vs. cómo | El plan JSON es la única entrada del render. Solo `ffmpeg.py` arma comandos de FFmpeg. | ✅ |
+| I. Qué vs. cómo | El plan JSON es la única entrada del render. Solo `ffmpeg.py` ejecuta FFmpeg; los demás módulos preparan los filtros y argumentos y se los pasan. | ✅ |
 | II. Validar antes de ejecutar | `previsualizar` y `renderizar` llaman internamente a la misma validación que `validar` y se niegan si falla. Los errores nombran el campo y el clip. | ✅ |
 | III. FFmpeg siempre funciona | Solo existe el renderizador FFmpeg. Si el transcriptor configurado no está instalado, se sigue sin transcripción ni subtítulos y se avisa. Esto resuelve el pendiente de la constitución sobre §8. | ✅ |
 | IV. Multiplataforma | Todo con `pathlib`, `subprocess` con lista de argumentos y sin shell. El archivo `.ass` se pasa con ruta relativa y `cwd` (riesgo 4). Los fixtures usan `Mis Videos/Proyecto Ñandú`. | ✅ |

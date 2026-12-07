@@ -162,6 +162,9 @@ deja abiertas.
     versión de FFmpeg (FR-010).
   - El clip vertical cubre los clips mezclados (clarificación 1).
   - Cumple "al menos 2 clips con audio".
+- **No sobrescribir**: si alguno de esos archivos ya existe, `generar-prueba` se niega salvo
+  con `--sobrescribir`, y en ese caso solo regenera esos archivos (SC-007; `entrada/` es del
+  cliente).
 - **Riesgo**: la identidad byte a byte solo está garantizada con la misma versión de FFmpeg. La
   prueba compara dos ejecuciones en el mismo equipo.
 
@@ -191,7 +194,8 @@ deja abiertas.
   - Si no se pasa `--datos`, usa la variable `CLAUDE_PLUGIN_DATA`; si tampoco existe, da un
     error en español.
   - Crea `<datos>/venv` con `venv` si no existe.
-  - Instala el paquete `motor/` con sus extras mediante `pip install`.
+  - Instala el paquete `motor/` con sus extras mediante `pip install --no-cache-dir`, con
+    `PIP_DISABLE_PIP_VERSION_CHECK=1`, para no escribir cachés fuera de `<datos>` (RNF-003).
   - Guarda en `<datos>/instalacion.json` el hash de `pyproject.toml` y los extras instalados.
     Si coinciden, no reinstala.
 - **Justificación**: cumple FR-004, FR-005 y FR-006 sin depender de nada fuera de la

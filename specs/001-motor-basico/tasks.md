@@ -181,7 +181,9 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
   - existen `escena.mp4` (7 s, 1280x720, con audio), `vertical.mp4` (5 s, 720x1280, con audio) y `mudo.mp4` (3 s, sin flujo de audio);
   - existe `solicitud.txt`;
   - `trabajo/planes/plan-a.v1.json` se carga como `PlanEdicion`;
-  - dos ejecuciones dan el mismo SHA-256 en cada archivo;
+  - generar en dos carpetas distintas da el mismo SHA-256 en cada archivo;
+  - con un `escena.mp4` ajeno ya presente y sin `--sobrescribir`, da código 1 y el hash del archivo ajeno no cambia;
+  - con `--sobrescribir`, se regenera el material y un archivo que no es de prueba (`entrada/originales/mio.mp4`) queda intacto;
   - sin ffmpeg, da error en español y código 1.
 
 ### Implementación de la US4
@@ -189,8 +191,9 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
 - [ ] T027 [US4] Implementar `plugins/editor-videos/motor/editorvideo/prueba.py` según research R10 y contracts/generar-prueba.md:
   - banderas `bitexact`, `-threads 1` y `-map_metadata -1`;
   - corte de escena en 4,0 s;
-  - plan `plan-a.v1.json` con los tramos `escena.mp4` 1–6 s, `vertical.mp4` 0–3 s y `mudo.mp4` 0–2 s, con subtítulos activados.
-- [ ] T028 [US4] Registrar el subcomando `generar-prueba` en `plugins/editor-videos/motor/editorvideo/__main__.py`.
+  - plan `plan-a.v1.json` con los tramos `escena.mp4` 1–6 s, `vertical.mp4` 0–3 s y `mudo.mp4` 0–2 s, con subtítulos activados;
+  - antes de escribir, comprobar que no exista ninguno de los archivos de prueba; si existe alguno y no se pidió sobrescribir, lanzar `ErrorEsperable` sin escribir nada.
+- [ ] T028 [US4] Registrar el subcomando `generar-prueba` con `--sobrescribir` en `plugins/editor-videos/motor/editorvideo/__main__.py`.
 - [ ] T029 [US4] Agregar a `plugins/editor-videos/tests/conftest.py` el fixture de sesión `proyecto_prueba`.
   - Ejecuta `generar-prueba` en `raiz_acentos` una sola vez.
   - Las historias siguientes lo copian a `tmp_path` cuando necesitan modificarlo.
@@ -252,7 +255,7 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
   - `modo_encuadre` es `rellenar` por defecto;
   - un perfil inválido da código 1 y no se escribe nada.
 - [ ] T036 [P] [US8] Escribir `plugins/editor-videos/tests/integracion/test_renderizar.py` según contracts/renderizar.md.
-  - **Preparación**: el fixture escribe a mano un `AnalisisClip` con segmentos fijos para cada clip, para no depender de US5.
+  - **Preparación**: el fixture escribe un `AnalisisClip` con segmentos fijos para cada clip, para no depender de US5. `AnalisisClip.huella` se calcula a partir del archivo real (`stat().st_size` y `st_mtime_ns`) y la duración se toma de `sondear`, para que validar y renderizar lo consideren vigente.
   - **Formato por perfil**: `instagram_reel` 1080x1920, `instagram_carrusel` 1080x1350, `tiktok` 1080x1920 y `personalizado` 1280x720, todos con `h264`, `aac` y `yuv420p`.
   - **`+faststart`**: el átomo `moov` va antes que `mdat`.
   - **Duración**: 10,0 ± 0,1 s.
@@ -416,7 +419,8 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
 ### Pruebas de la US9 (escribir primero; deben fallar)
 
 - [ ] T057 [P] [US9] Escribir `plugins/editor-videos/tests/integracion/test_plugin.py` según contracts/plugin.md:
-  - `claude plugin validate plugins/editor-videos` termina sin errores; se salta si `claude` no está en el `PATH`;
+  - `claude plugin validate plugins/editor-videos` termina sin errores;
+  - si `claude` no está en el `PATH`, la prueba se salta en el trabajo diario, pero **falla** cuando existe `EDITORVIDEO_ENTREGA=1`. Ese modo solo se usa en el computador del desarrollador antes de publicar; nunca se exige en el equipo del cliente, que no tiene Claude Code;
   - `plugin.json` tiene `name: editor-videos`;
   - no hay ningún directorio `bin` ni ningún `CLAUDE.md` dentro del plugin;
   - el plugin pesa menos de 200 MB y tiene menos de 5.000 archivos.
@@ -441,6 +445,7 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
 - [ ] T060 [P] [US2] Escribir `plugins/editor-videos/tests/integracion/test_instalar.py` según contracts/instalar.md, con el marcador `red`:
   - crea `venv` e `instalacion.json`;
   - la segunda ejecución da `Ya estaba instalado` sin ejecutar pip (`instalacion.json` y el venv conservan su `mtime`);
+  - con `PIP_CACHE_DIR` apuntando a una carpeta vacía, esa carpeta sigue vacía después de instalar (RNF-003);
   - sin `--extras`, `faster_whisper` no puede importarse desde el venv;
   - sin `--datos` ni `CLAUDE_PLUGIN_DATA`, da error en español y código 1.
 
@@ -448,7 +453,7 @@ las pruebas se escriben **primero** y deben **fallar** antes de implementar.
 
 - [ ] T061 [US2] Implementar `plugins/editor-videos/scripts/instalar.py` según research R12, usando solo la biblioteca estándar:
   - `venv` en `<datos>/venv`;
-  - `pip install <plugin>/motor[extras]`;
+  - `pip install --no-cache-dir <plugin>/motor[extras]`, con `PIP_DISABLE_PIP_VERSION_CHECK=1`, para no escribir fuera de `<datos>` (RNF-003);
   - `instalacion.json` con el hash de `pyproject.toml` y los extras;
   - no hace nada si no hubo cambios.
 
@@ -485,12 +490,26 @@ funcionales y el rendimiento.
   - fuera del proyecto y de `--datos` no aparece ningún archivo dentro de `tmp_path`.
 - [ ] T065 [P] Escribir `plugins/editor-videos/tests/contrato/test_ayuda.py` (RNF-001): `--help` de los siete subcomandos y de los dos scripts está en español y sin textos de argparse en inglés.
 - [ ] T066 Escribir `plugins/editor-videos/tests/integracion/test_rendimiento.py`, con el marcador `lento` (FR-020, FR-031, SC-006, SC-008):
-  - con un plan de 60 s (clips de prueba alargados), el render final tarda ≤ 120 s en el equipo de referencia;
+  - se salta salvo que exista `EDITORVIDEO_EQUIPO_REFERENCIA=1`, la señal de que se está en el equipo de referencia (portátil de 4 núcleos, 8 GB de RAM, sin tarjeta gráfica dedicada);
+  - al ejecutarse, imprime núcleos (`os.cpu_count()`), RAM, sistema operativo y versión de FFmpeg junto con los tiempos medidos;
+  - con un plan de 60 s (clips de prueba alargados), el render final tarda ≤ 120 s;
   - la previsualización del mismo plan tarda ≤ 1/3 del tiempo del render final.
 - [ ] T067 [P] Actualizar `docs/plan-consolidado.md`, secciones 4 y 8, para cerrar los pendientes de la constitución:
   - `proveedores/base.py` define solo `Transcriptor`, y las demás interfaces se crean cuando una feature las use;
   - sin transcriptor disponible, el flujo sigue sin subtítulos y avisa.
-- [ ] T068 Ejecutar `pytest plugins/editor-videos/tests` y `claude plugin validate plugins/editor-videos`, recorrer `specs/001-motor-basico/quickstart.md` a mano en Windows y corregir lo que falle.
+- [ ] T068 [P] Crear `.github/workflows/pruebas.yml`: integración continua en Windows, macOS y Linux (principio IV, FR-030).
+  - Se ejecuta en cada `push` y en cada pull request a `main`.
+  - Matriz: `windows-latest`, `macos-latest` y `ubuntu-latest` × Python `3.10` y `3.12`.
+  - Instala FFmpeg en cada sistema: `choco install ffmpeg -y` en Windows, `brew install ffmpeg` en macOS y `sudo apt-get install -y ffmpeg` en Ubuntu.
+  - Instala el motor con `pip install -e "plugins/editor-videos/motor[dev]"`.
+  - Ejecuta `pytest plugins/editor-videos/tests -m "not lento and not red"`.
+  - Si una combinación falla, las demás terminan igual (`fail-fast: false`), para ver qué sistemas fallan.
+- [ ] T069 Revisión final antes de publicar, en el computador del desarrollador (nunca en el del cliente); corregir lo que falle:
+  - ejecutar `EDITORVIDEO_ENTREGA=1 pytest plugins/editor-videos/tests`, con `claude plugin validate` obligatorio (principio V);
+  - confirmar que la integración continua de T068 pasa en Windows, macOS y Linux;
+  - recorrer `specs/001-motor-basico/quickstart.md` a mano en Windows;
+  - ejecutar `claude --plugin-dir ./plugins/editor-videos` y confirmar con `/plugin` que aparece `editor-videos` (FR-034);
+  - **Cowork** (riesgo 1 de `docs/plan-consolidado.md` §19): empaquetar `plugins/editor-videos/` como zip, instalarlo desde la app de Claude en Cowork y confirmar que aparece como `editor-videos`. En la feature 1 solo se comprueba la instalación; el flujo completo desde el chat se prueba en la feature 2.
 
 ---
 
@@ -520,7 +539,7 @@ funcionales y el rendimiento.
 - **F2**: las pruebas T006–T011 en paralelo; luego T012–T019 en paralelo, porque son archivos distintos.
 - **Tras F2**: US1 (T043–T044), US9 (T057–T059) y US2 (T060–T061) en paralelo con la cadena P1.
 - **US5**: T047, T048, T049 y T051 en paralelo.
-- **F12**: T062–T065 y T067 en paralelo.
+- **F12**: T062–T065, T067 y T068 en paralelo.
 
 ---
 

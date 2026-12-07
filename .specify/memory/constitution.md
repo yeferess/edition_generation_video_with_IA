@@ -1,25 +1,3 @@
-<!--
-Informe de impacto de sincronización
-- Cambio de versión: plantilla sin versión → 1.0.0 (adopción inicial)
-- Principios: se reemplazan los 5 marcadores de la plantilla por los 13 principios de
-  docs/constitucion-borrador.md (I–XIII), sin agregar ni quitar ninguno.
-- Aclaraciones incorporadas (confirmadas por el usuario el 2026-12-02):
-  - III: si una capacidad opcional no tiene proveedor base (p. ej. transcripción), el flujo
-    sigue sin esa capacidad (sin subtítulos) y avisa al usuario.
-  - III vs XIII: manda XIII; las interfaces de proveedor se crean cuando una feature las usa.
-  - VII: identificadores en español sin tildes ni ñ.
-  - VIII: si la empresa no configura `descarga_temporal`, el valor predeterminado es `true`.
-- Secciones agregadas: "Restricciones de entrega y plataforma", "Flujo de desarrollo",
-  "Gobernanza" (todas en lugar de los marcadores de la plantilla).
-- Secciones eliminadas: ninguna.
-- Pendientes:
-  - docs/plan-consolidado.md §4 define en `proveedores/base.py` las interfaces
-    GeneradorImagen y GeneradorVideo sin feature que las use: contradice XIII; ajustar al planear.
-  - docs/plan-consolidado.md §8 debe reflejar el comportamiento sin
-    transcriptor disponible (principio III).
-  - Las plantillas de .specify/templates leen esta constitución en tiempo de ejecución; no se
-    modificaron.
--->
 # Constitución de editor-videos
 
 ## Principios fundamentales
