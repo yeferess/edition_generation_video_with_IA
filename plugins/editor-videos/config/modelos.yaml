@@ -1,0 +1,8 @@
+# Proveedores de capacidades opcionales (data-model.md §5).
+# El argumento --transcriptor de `analizar` tiene prioridad sobre este archivo.
+
+transcripcion:
+  proveedor: whisper_local   # whisper_local | simulado
+  modelo: small
+  dispositivo: cpu
+  idioma: es

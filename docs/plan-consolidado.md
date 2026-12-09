@@ -108,7 +108,9 @@ editor-videos-repo/
     │       ├── proyecto.py
     │       ├── ffmpeg.py                 # localizar/ejecutar ffmpeg y ffprobe, rutas Win/mac
     │       ├── proveedores/
-    │       │   ├── base.py               # Transcriptor, Renderizador, GeneradorImagen, GeneradorVideo
+    │       │   ├── base.py               # solo Transcriptor; las demás interfaces (Renderizador,
+    │       │   │                         # GeneradorImagen, GeneradorVideo) se crean cuando una
+    │       │   │                         # feature las use (principio XIII)
     │       │   ├── whisper_local.py      # faster-whisper, con tiempos por palabra
     │       │   ├── whisper_openai.py     # OPENAI_API_KEY desde entorno
     │       │   ├── simulado.py           # transcriptor falso para pruebas
@@ -297,6 +299,8 @@ encima de la música.
 
 Llaves de API solo desde variables de entorno.
 Si un proveedor opcional falla o no está instalado → caer a `ffmpeg` y avisar al cliente.
+Sin transcriptor disponible (por ejemplo, falta el extra `[local]`), el flujo sigue sin
+transcripción ni subtítulos y avisa al cliente en español (principio III); nunca se detiene.
 
 ## 9. Análisis y limpieza automática (NUEVO)
 

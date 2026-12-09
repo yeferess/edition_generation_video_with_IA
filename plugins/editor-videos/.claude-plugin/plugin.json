@@ -1,0 +1,5 @@
+{
+  "name": "editor-videos",
+  "description": "Edita videos ya grabados a partir de una solicitud en texto: analiza el material, valida planes de edición y renderiza videos listos para Instagram y TikTok con FFmpeg.",
+  "version": "0.1.0"
+}

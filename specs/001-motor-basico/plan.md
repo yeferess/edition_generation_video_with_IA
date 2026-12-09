@@ -127,6 +127,8 @@ specs/001-motor-basico/
 ### Código fuente (raíz del repositorio)
 
 ```text
+.github/workflows/pruebas.yml             # integración continua: Windows, macOS y Linux (T068)
+
 plugins/editor-videos/
 ├── .claude-plugin/plugin.json            # name: editor-videos
 ├── config/

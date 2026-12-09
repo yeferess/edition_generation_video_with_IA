@@ -37,6 +37,10 @@ PY -m editorvideo seleccionar "Mis Videos/Proyecto Ñandú" plan-a.v1.json --per
 PY -m editorvideo renderizar "Mis Videos/Proyecto Ñandú"
 ```
 
+> Si la carpeta ya tiene el material de prueba (por ejemplo, porque ya recorriste esta guía),
+> `generar-prueba` se detiene con un error para no reemplazar archivos. Usa una carpeta nueva
+> o agrega `--sobrescribir`.
+
 **Resultado esperado**:
 
 | Paso | Qué se ve |

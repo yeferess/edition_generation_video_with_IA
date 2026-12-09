@@ -1,0 +1,42 @@
+# Pruebas del plugin editor-videos en Windows, macOS y Linux (principio IV; FR-030).
+name: pruebas
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  pruebas:
+    name: ${{ matrix.sistema }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.sistema }}
+    strategy:
+      fail-fast: false  # si un sistema falla, los demás terminan igual
+      matrix:
+        sistema: [windows-latest, macos-latest, ubuntu-latest]
+        python: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Instalar FFmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y
+
+      - name: Instalar FFmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+
+      - name: Instalar FFmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Instalar el motor
+        run: pip install -e "plugins/editor-videos/motor[dev]"
+
+      - name: Ejecutar las pruebas
+        run: pytest plugins/editor-videos/tests -m "not lento and not red"

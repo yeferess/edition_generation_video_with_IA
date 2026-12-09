@@ -1,0 +1,30 @@
+# Perfiles de exportación (data-model.md §4).
+# Las zonas seguras de cada plataforma llegan con la feature 6.
+
+comunes: &comunes
+  fps: 30
+  codec_video: h264
+  pix_fmt: yuv420p
+  codec_audio: aac
+  audio_kbps: 192
+  audio_hz: 48000
+  faststart: true
+
+perfiles:
+  instagram_reel:
+    <<: *comunes
+    ancho: 1080
+    alto: 1920
+  instagram_carrusel:
+    <<: *comunes
+    ancho: 1080
+    alto: 1350
+  tiktok:
+    <<: *comunes
+    ancho: 1080
+    alto: 1920
+  personalizado:
+    # El ancho y el alto vienen de la selección (pares y mayores que 0).
+    <<: *comunes
+    ancho: null
+    alto: null
