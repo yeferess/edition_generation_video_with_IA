@@ -20,6 +20,7 @@ python -m editorvideo previsualizar PROYECTO PLAN [--perfil P [--ancho N --alto 
 | Subtítulos activados sin transcripción | `Aviso: no hay transcripción; la previsualización va sin subtítulos` | 0 |
 | Clip con orientación distinta | `Aviso: …se ajustará rellenando…` | 0 |
 | Plan inválido | Los errores de `validar` | 1 |
+| Hay subtítulos que incrustar y FFmpeg no tiene el filtro `subtitles` | `Error: tu FFmpeg no puede incrustar subtítulos (…libass)` y las dos salidas: instalar la versión completa de FFmpeg o pedir el video sin subtítulos (nueva versión del plan con `subtitulos.activado: false`). No se crea ningún archivo | 1 |
 | Falla FFmpeg | `Error: no se pudo crear la previsualización (detalle en trabajo/registro.txt)` | 1 |
 
 **Garantías**:

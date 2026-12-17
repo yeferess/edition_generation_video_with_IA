@@ -20,6 +20,7 @@ python -m editorvideo renderizar PROYECTO [--sobrescribir]
 | El final ya existe y se pasa `--sobrescribir` | Se reemplaza | 0 |
 | Subtítulos sin transcripción | `Aviso: no hay transcripción; el video va sin subtítulos` | 0 |
 | Clip con orientación distinta | `Aviso: …se ajustará rellenando…` (FR-021) | 0 |
+| Hay subtítulos que incrustar y FFmpeg no tiene el filtro `subtitles` | `Error: tu FFmpeg no puede incrustar subtítulos (…libass)` y las dos salidas: instalar la versión completa de FFmpeg o pedir el video sin subtítulos (nueva versión del plan con `subtitulos.activado: false`). No se crea ningún archivo | 1 |
 | Selección o plan inválidos | Los errores de `validar` | 1 |
 
 **Garantías** (las comprueba ffprobe o ebur128 en las pruebas):

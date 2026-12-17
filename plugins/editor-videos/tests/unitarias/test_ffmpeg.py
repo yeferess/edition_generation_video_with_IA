@@ -90,3 +90,49 @@ def test_sondear_archivo_que_no_es_video(tmp_path):
         ffmpeg.sondear(falso)
 
     assert "no se pudo leer «no es video.mp4» como video" in error.value.mensaje
+
+
+# Así lista FFmpeg sus filtros (`ffmpeg -hide_banner -filters`): banderas, nombre, tipo, descripción.
+SALIDA_FILTROS = """Filters:
+  T.. = Timeline support
+  .S. = Slice threading
+  A = Audio input/output
+ ... scdet             V->V       Detect video scene change
+ T.. boxblur           V->V       Blur the input.
+ ... subtitles         V->V       Render text subtitles onto input video using the libass library.
+"""
+
+
+def _filtros_falsos(monkeypatch, salida):
+    monkeypatch.setattr(ffmpeg.shutil, "which", lambda programa: f"/falso/{programa}")
+    monkeypatch.setattr(
+        ffmpeg.subprocess, "run",
+        lambda comando, **opciones: subprocess.CompletedProcess(comando, 0, stdout=salida, stderr=""),
+    )
+    ffmpeg.filtros_disponibles.cache_clear()
+
+
+def test_tiene_filtro_lee_la_lista_de_ffmpeg(monkeypatch):
+    _filtros_falsos(monkeypatch, SALIDA_FILTROS)
+    try:
+        assert ffmpeg.tiene_filtro("subtitles")
+        assert ffmpeg.tiene_filtro("scdet")
+        assert not ffmpeg.tiene_filtro("drawtext")
+        assert not ffmpeg.tiene_filtro("Timeline")  # las líneas de leyenda no son filtros
+    finally:
+        ffmpeg.filtros_disponibles.cache_clear()
+
+
+def test_ffmpeg_sin_libass_no_tiene_subtitles(monkeypatch):
+    _filtros_falsos(monkeypatch, SALIDA_FILTROS.replace(" ... subtitles", " ... otro"))
+    try:
+        assert not ffmpeg.tiene_filtro("subtitles")
+    finally:
+        ffmpeg.filtros_disponibles.cache_clear()
+
+
+@pytest.mark.requiere_ffmpeg
+def test_tiene_filtro_con_el_ffmpeg_real():
+    ffmpeg.filtros_disponibles.cache_clear()
+    assert ffmpeg.tiene_filtro("concat")
+    assert not ffmpeg.tiene_filtro("filtro_que_no_existe")

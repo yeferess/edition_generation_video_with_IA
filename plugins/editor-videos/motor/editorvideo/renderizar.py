@@ -28,6 +28,15 @@ RANGO_LRA = 11
 # Por debajo de esto el audio es silencio: no hay nada que normalizar.
 SILENCIO_LUFS = -70.0
 
+# El `ffmpeg` básico de Homebrew (macOS) no trae libass. Opción A: detenerse y ofrecer las
+# dos salidas; quien decide seguir sin subtítulos es el cliente, no el motor.
+SIN_FILTRO_SUBTITULOS = (
+    "tu FFmpeg no puede incrustar subtítulos (le falta el filtro «subtitles», que viene con libass)\n"
+    "para seguir, elige una de estas dos opciones:\n"
+    "1) instala la versión completa de FFmpeg (la verificación del entorno indica el comando) y repite;\n"
+    "2) pide el video sin subtítulos (una nueva versión del plan con los subtítulos desactivados)"
+)
+
 
 @dataclass
 class Composicion:
@@ -112,6 +121,8 @@ def componer(
         ]
         frases = eventos(plan, analisis)
         if frases:
+            if not ffmpeg.tiene_filtro("subtitles"):
+                raise ErrorEsperable(SIN_FILTRO_SUBTITULOS)
             escribir_ass(carpeta / "subtitulos.ass", frases, ancho, alto)
             shutil.copytree(raiz_plugin() / "config" / "fuentes", carpeta / "fuentes")
             cadenas.append("[vcat]subtitles=filename=subtitulos.ass:fontsdir=fuentes[v]")

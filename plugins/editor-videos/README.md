@@ -13,7 +13,8 @@ llegan en la siguiente versión.
 - **Python 3.10 o superior.**
 - **FFmpeg y ffprobe** en el `PATH`:
   - Windows: `winget install Gyan.FFmpeg`
-  - macOS: `brew install ffmpeg`
+  - macOS: `brew install ffmpeg-full && brew link --force --overwrite ffmpeg-full`
+    (el `ffmpeg` básico de Homebrew no trae libass y no puede incrustar subtítulos)
   - Linux: `sudo apt install ffmpeg`
 - Opcional: el extra `local` (faster-whisper) para transcribir la voz y generar subtítulos.
   Sin él, todo funciona igual, pero los videos salen sin subtítulos.
@@ -27,6 +28,7 @@ instala nada: si falta algo, dice cómo instalarlo.
 python scripts/verificar_entorno.py
 ```
 
+Comprueba también que FFmpeg pueda incrustar subtítulos (filtro `subtitles`, de libass).
 Si todo está bien, termina con `Resultado: listo`. Con `--datos DIR` informa además si el
 entorno del plugin ya está instalado en esa carpeta.
 

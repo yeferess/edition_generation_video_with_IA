@@ -4,6 +4,7 @@ Es el único módulo que ejecuta FFmpeg (principio I): los demás preparan los a
 filtros y se los pasan. Siempre con una lista de argumentos y nunca con shell (principio IV).
 """
 
+import functools
 import json
 import shutil
 import subprocess
@@ -45,6 +46,26 @@ def ejecutar(argumentos: list, cwd: Path | None = None) -> str:
             detalle=resultado.stderr[-4000:],
         )
     return resultado.stderr
+
+
+@functools.lru_cache(maxsize=1)
+def filtros_disponibles() -> frozenset[str]:
+    """Nombres de los filtros que trae el FFmpeg instalado (`ffmpeg -filters`).
+
+    Cada línea de la lista es «banderas nombre entradas->salidas descripción»; las de la
+    leyenda del principio no tienen la flecha y se ignoran.
+    """
+    resultado = _correr("ffmpeg", ["-hide_banner", "-filters"], cwd=None)
+    nombres = set()
+    for linea in resultado.stdout.splitlines():
+        partes = linea.split()
+        if len(partes) >= 3 and "->" in partes[2]:
+            nombres.add(partes[1])
+    return frozenset(nombres)
+
+
+def tiene_filtro(nombre: str) -> bool:
+    return nombre in filtros_disponibles()
 
 
 def _fps(flujo: dict) -> float:

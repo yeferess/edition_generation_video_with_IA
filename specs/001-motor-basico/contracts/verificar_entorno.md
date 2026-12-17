@@ -11,8 +11,9 @@ python verificar_entorno.py [--datos DIR]
 
 | Situación | stdout / stderr | Código |
 |---|---|---|
-| Python ≥ 3.10, ffmpeg y ffprobe presentes | `Python 3.x: correcto` / `ffmpeg: correcto` / `ffprobe: correcto` / `Resultado: listo` | 0 |
-| Falta ffmpeg o ffprobe | `Falta ffmpeg. Para instalarlo ejecuta: winget install Gyan.FFmpeg` (Windows), `brew install ffmpeg` (macOS) o `sudo apt install ffmpeg` (Linux) / `Resultado: faltan componentes` | 1 |
+| Python ≥ 3.10, ffmpeg y ffprobe presentes | `Python 3.x: correcto` / `ffmpeg: correcto` / `ffprobe: correcto` / `ffmpeg con subtítulos: correcto` / `Resultado: listo` | 0 |
+| Falta ffmpeg o ffprobe | `Falta ffmpeg. Para instalarlo ejecuta: winget install Gyan.FFmpeg` (Windows), `brew install ffmpeg-full && brew link --force --overwrite ffmpeg-full` (macOS) o `sudo apt install ffmpeg` (Linux) / `Resultado: faltan componentes` | 1 |
+| ffmpeg sin el filtro `subtitles` (sin libass; p. ej. el `ffmpeg` básico de Homebrew) | `Tu ffmpeg no puede incrustar subtítulos (le falta el filtro «subtitles», que viene con libass). Para instalar la versión completa ejecuta: …` / `Resultado: faltan componentes` | 1 |
 | Python < 3.10 | `Se necesita Python 3.10 o superior; tienes 3.x.` y cómo instalarlo según el sistema | 1 |
 
 **Pruebas**:

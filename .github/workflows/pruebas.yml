@@ -29,7 +29,9 @@ jobs:
 
       - name: Instalar FFmpeg (macOS)
         if: runner.os == 'macOS'
-        run: brew install ffmpeg
+        # El `ffmpeg` básico de Homebrew no trae libass (no incrusta subtítulos).
+        # Es el mismo comando que recomienda verificar_entorno.py al cliente.
+        run: brew install ffmpeg-full && brew link --force --overwrite ffmpeg-full
 
       - name: Instalar FFmpeg (Linux)
         if: runner.os == 'Linux'

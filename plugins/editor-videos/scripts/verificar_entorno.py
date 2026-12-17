@@ -19,7 +19,9 @@ VERSION_MINIMA = (3, 10)
 
 COMANDOS_FFMPEG = {
     "Windows": "winget install Gyan.FFmpeg",
-    "Darwin": "brew install ffmpeg",
+    # El `ffmpeg` básico de Homebrew no trae libass y no puede incrustar subtítulos.
+    # `ffmpeg-full` sí; es «keg-only», por eso hay que enlazarlo para que quede en el PATH.
+    "Darwin": "brew install ffmpeg-full && brew link --force --overwrite ffmpeg-full",
 }
 COMANDO_FFMPEG_LINUX = "sudo apt install ffmpeg"
 
@@ -92,6 +94,29 @@ def comprobar_programa(nombre: str, sistema: str) -> tuple[bool, str]:
     return False, f"Falta {nombre}. Para instalarlo ejecuta: {comando_ffmpeg(sistema)}"
 
 
+def comprobar_subtitulos(lista_filtros: str, sistema: str) -> tuple[bool, str]:
+    """`lista_filtros` es la salida de `ffmpeg -filters`; hace falta el filtro «subtitles»."""
+    for linea in lista_filtros.splitlines():
+        partes = linea.split()
+        if len(partes) >= 3 and partes[1] == "subtitles" and "->" in partes[2]:
+            return True, "ffmpeg con subtítulos: correcto"
+    return False, (
+        "Tu ffmpeg no puede incrustar subtítulos (le falta el filtro «subtitles», que viene con libass). "
+        f"Para instalar la versión completa ejecuta: {comando_ffmpeg(sistema)}"
+    )
+
+
+def lista_filtros() -> str:
+    try:
+        resultado = subprocess.run(
+            [shutil.which("ffmpeg") or "ffmpeg", "-hide_banner", "-filters"],
+            capture_output=True, text=True, errors="replace", timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return resultado.stdout
+
+
 def estado_datos(datos: Path) -> list[str]:
     """Solo informativo: no cambia el resultado."""
     instalado = (datos / "venv").is_dir()
@@ -118,7 +143,7 @@ def main(argv=None) -> int:
             flujo.reconfigure(encoding="utf-8", errors="replace")
     parser = ParserEs(
         prog="verificar_entorno.py",
-        description="Comprueba que estén instalados Python 3.10 o superior, ffmpeg y ffprobe. "
+        description="Comprueba que estén instalados Python 3.10 o superior, ffmpeg (con subtítulos) y ffprobe. "
         "No instala nada: si falta algo, dice cómo instalarlo.",
     )
     parser.add_argument(
@@ -133,6 +158,8 @@ def main(argv=None) -> int:
         comprobar_programa("ffmpeg", sistema),
         comprobar_programa("ffprobe", sistema),
     ]
+    if resultados[1][0]:  # solo si ffmpeg está: si falta, ya se dijo cómo instalarlo
+        resultados.append(comprobar_subtitulos(lista_filtros(), sistema))
     for _, mensaje in resultados:
         print(mensaje)
     if args.datos is not None:

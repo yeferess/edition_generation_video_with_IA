@@ -11,7 +11,9 @@ import pytest
 from conftest import RAIZ_PLUGIN
 
 SCRIPT = RAIZ_PLUGIN / "scripts" / "verificar_entorno.py"
-COMANDOS = {"Windows": "winget install Gyan.FFmpeg", "Darwin": "brew install ffmpeg"}
+# En macOS, el `ffmpeg` básico de Homebrew no trae libass (no incrusta subtítulos).
+COMANDO_MAC = "brew install ffmpeg-full && brew link --force --overwrite ffmpeg-full"
+COMANDOS = {"Windows": "winget install Gyan.FFmpeg", "Darwin": COMANDO_MAC}
 COMANDO_SISTEMA = COMANDOS.get(platform.system(), "sudo apt install ffmpeg")
 
 
@@ -43,6 +45,7 @@ def test_entorno_completo_esta_listo():
     assert f"Python {sys.version_info.major}.{sys.version_info.minor}: correcto" in resultado.stdout
     assert "ffmpeg: correcto" in resultado.stdout
     assert "ffprobe: correcto" in resultado.stdout
+    assert "ffmpeg con subtítulos: correcto" in resultado.stdout
     assert "Resultado: listo" in resultado.stdout
 
 
@@ -62,7 +65,7 @@ def test_sin_ffmpeg_indica_como_instalarlo(tmp_path):
 
 @pytest.mark.parametrize(
     "sistema, esperado",
-    [("Windows", "winget install Gyan.FFmpeg"), ("Darwin", "brew install ffmpeg"), ("Linux", "sudo apt install ffmpeg")],
+    [("Windows", "winget install Gyan.FFmpeg"), ("Darwin", COMANDO_MAC), ("Linux", "sudo apt install ffmpeg")],
 )
 def test_comando_de_instalacion_por_sistema(sistema, esperado):
     assert _modulo().comando_ffmpeg(sistema) == esperado
@@ -120,3 +123,24 @@ def test_argumento_desconocido_en_espanol():
 
     assert resultado.returncode == 2
     assert "argumentos no reconocidos" in resultado.stderr
+
+
+LISTA_CON_SUBTITLES = " ... scdet  V->V  Detect scene change\n ... subtitles  V->V  Render text subtitles\n"
+LISTA_SIN_SUBTITLES = " ... scdet  V->V  Detect scene change\n"
+
+
+def test_ffmpeg_con_subtitulos_esta_correcto():
+    ok, mensaje = _modulo().comprobar_subtitulos(LISTA_CON_SUBTITLES, "Darwin")
+
+    assert ok
+    assert mensaje == "ffmpeg con subtítulos: correcto"
+
+
+@pytest.mark.parametrize("sistema", ["Darwin", "Windows", "Linux"])
+def test_ffmpeg_sin_subtitulos_indica_la_version_completa(sistema):
+    ok, mensaje = _modulo().comprobar_subtitulos(LISTA_SIN_SUBTITLES, sistema)
+
+    assert not ok
+    assert "no puede incrustar subtítulos" in mensaje
+    assert "libass" in mensaje
+    assert _modulo().comando_ffmpeg(sistema) in mensaje
