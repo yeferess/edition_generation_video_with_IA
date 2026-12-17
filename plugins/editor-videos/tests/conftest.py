@@ -25,6 +25,32 @@ def pytest_runtest_setup(item):
         pytest.skip("ffmpeg o ffprobe no están en el PATH")
 
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Si la prueba falla, añade al informe el `trabajo/registro.txt` de cada comando fallido.
+
+    Sin esto, el detalle técnico de FFmpeg queda en la máquina donde corrió la prueba
+    (por ejemplo, en GitHub Actions) y el informe solo dice «detalle en trabajo/registro.txt».
+    """
+    resultado = yield
+    informe = resultado.get_result()
+    if informe.failed:
+        for titulo, texto in getattr(item, "_registros_motor", []):
+            informe.sections.append((f"trabajo/registro.txt tras «{titulo}»", texto))
+
+
+def _registro_del_comando(args, cwd: Path | None) -> str | None:
+    """Busca `trabajo/registro.txt` en las rutas de proyecto que recibió el comando."""
+    for arg in args:
+        ruta = Path(str(arg))
+        if not ruta.is_absolute() and cwd is not None:
+            ruta = cwd / ruta
+        registro = ruta / "trabajo" / "registro.txt"
+        if registro.is_file():
+            return registro.read_text(encoding="utf-8", errors="replace")[-6000:]
+    return None
+
+
 @pytest.fixture(scope="session")
 def raiz_acentos(tmp_path_factory) -> Path:
     """Carpeta de proyecto con espacios y acentos, compartida por toda la sesión."""
@@ -79,11 +105,15 @@ def _entorno_cli(env: dict | None) -> dict:
 
 
 @pytest.fixture
-def ejecutar_cli():
-    """Ejecuta `python -m editorvideo <args>` y devuelve el CompletedProcess."""
+def ejecutar_cli(request):
+    """Ejecuta `python -m editorvideo <args>` y devuelve el CompletedProcess.
+
+    Si el comando falla, guarda el `registro.txt` del proyecto para mostrarlo en el
+    informe en caso de que la prueba falle (ver `pytest_runtest_makereport`).
+    """
 
     def ejecutar(*args, env: dict | None = None, cwd: Path | None = None):
-        return subprocess.run(
+        resultado = subprocess.run(
             [sys.executable, "-m", "editorvideo", *map(str, args)],
             capture_output=True,
             text=True,
@@ -93,6 +123,13 @@ def ejecutar_cli():
             cwd=cwd,
             timeout=600,
         )
+        if resultado.returncode != 0 and args:
+            registro = _registro_del_comando(args[1:], cwd)
+            if registro:
+                registros = getattr(request.node, "_registros_motor", [])
+                registros.append((str(args[0]), registro))
+                request.node._registros_motor = registros
+        return resultado
 
     return ejecutar
 

@@ -35,6 +35,25 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
+      # Muestra qué trae el FFmpeg instalado. Los subtítulos necesitan el filtro
+      # «subtitles», que depende de libass (y de freetype/fontconfig para la fuente).
+      - name: Diagnóstico de FFmpeg
+        shell: bash
+        continue-on-error: true
+        run: |
+          version="$(ffmpeg -hide_banner -version)"
+          filtros="$(ffmpeg -hide_banner -filters)"
+          echo "$version" | sed -n 1p
+          # Según la distribución, aparecen como --enable-fontconfig o --enable-libfontconfig.
+          for parte in libass freetype fontconfig; do
+            if [[ "$version" =~ --enable-(lib)?$parte ]]; then echo "sí: $parte"; else echo "NO: $parte"; fi
+          done
+          if [[ "$filtros" =~ [[:space:]]subtitles[[:space:]] ]]; then
+            echo "sí: filtro subtitles"
+          else
+            echo "NO: filtro subtitles"
+          fi
+
       - name: Instalar el motor
         run: pip install -e "plugins/editor-videos/motor[dev]"
 
